@@ -21,9 +21,9 @@ export default function RootLayout({
 }>) {
   return (
     <ViewTransitions>
-      <html lang="en" data-scroll-behavior="smooth">
+      <html lang="en" data-scroll-behavior="smooth" className="scrollbar-none">
         <body
-          className={`${GoeistSans.className} ${GoeistSans.variable} min-h-screen antialiased`}
+          className={`${GoeistSans.className} ${GoeistSans.variable} scrollbar-none min-h-screen antialiased`}
         >
           <ReactQueryProvider>
             {children}

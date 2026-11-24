@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&display=swap');
 @import '@repo/tailwind-config';
 @import "tw-animate-css";
 @source "../../../packages/ui";
@@ -79,6 +80,14 @@
     100% {
       transform: translateX(0%);
     }
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 

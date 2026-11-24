@@ -26,3 +26,11 @@
   --shadow-tray: var(--shadow-tray);
   --color-pattern-fg: var(--pattern-fg);
 }
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
