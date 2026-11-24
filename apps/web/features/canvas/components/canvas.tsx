@@ -120,7 +120,7 @@ export default function Canvas({ roomSlug, theme = 'light' }: CanvasProps) {
       currentElements: CanvasElement[],
       currentDrawing: CanvasElement | null,
       currentSelectedIds: string[],
-      currentSelectionBox: { start: Point; current: Point } | null
+      currentSelectionBox: { start: Point; current: Point } | null,
     ) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
@@ -154,29 +154,39 @@ export default function Canvas({ roomSlug, theme = 'light' }: CanvasProps) {
 
       // 7. Render Marquee Box Selection
       if (currentSelectionBox) {
-        drawMarquee(ctx, currentSelectionBox.start, currentSelectionBox.current, currentViewport.zoom);
+        drawMarquee(
+          ctx,
+          currentSelectionBox.start,
+          currentSelectionBox.current,
+          currentViewport.zoom,
+        );
       }
 
       ctx.restore();
     },
-    [dimensions, theme]
+    [dimensions, theme],
   );
 
   // RAF Scheduler: Throttles repaints to match display refresh rate (vsync)
-  const scheduledRenderRef = useRef<
-    ReturnType<
-      typeof throttleRAF<
-        [Viewport, CanvasElement[], CanvasElement | null, string[], { start: Point; current: Point } | null]
+  const scheduledRenderRef =
+    useRef<
+      ReturnType<
+        typeof throttleRAF<
+          [
+            Viewport,
+            CanvasElement[],
+            CanvasElement | null,
+            string[],
+            { start: Point; current: Point } | null,
+          ]
+        >
       >
-    >
-  >(null);
+    >(null);
 
   useEffect(() => {
-    scheduledRenderRef.current = throttleRAF(
-      (vp, els, drawing, selIds, selBox) => {
-        renderScene(vp, els, drawing, selIds, selBox);
-      }
-    );
+    scheduledRenderRef.current = throttleRAF((vp, els, drawing, selIds, selBox) => {
+      renderScene(vp, els, drawing, selIds, selBox);
+    });
 
     return () => {
       scheduledRenderRef.current?.cancel();
@@ -231,7 +241,7 @@ export default function Canvas({ roomSlug, theme = 'light' }: CanvasProps) {
           setActiveHandle(hitHandle);
           initialResizeBoundsRef.current = [...commonBounds];
           originalElementsMapRef.current = new Map(
-            selectedElements.map((el) => [el.id, cloneElement(el)])
+            selectedElements.map((el) => [el.id, cloneElement(el)]),
           );
           (e.target as HTMLElement).setPointerCapture(e.pointerId);
           return;
@@ -248,7 +258,9 @@ export default function Canvas({ roomSlug, theme = 'light' }: CanvasProps) {
         if (e.shiftKey) {
           // Toggle selection
           setSelectedIds((prev) =>
-            prev.includes(hitElement.id) ? prev.filter((id) => id !== hitElement.id) : [...prev, hitElement.id]
+            prev.includes(hitElement.id)
+              ? prev.filter((id) => id !== hitElement.id)
+              : [...prev, hitElement.id],
           );
         } else {
           // If not already selected, select only this element
@@ -278,7 +290,7 @@ export default function Canvas({ roomSlug, theme = 'light' }: CanvasProps) {
         activeTool as DrawableTool,
         worldPoint,
         activeStyle,
-        elements.length
+        elements.length,
       );
 
       setDrawingElement(newElement);
@@ -310,7 +322,12 @@ export default function Canvas({ roomSlug, theme = 'light' }: CanvasProps) {
     }
 
     // 2. Handle Resizing with 8 Handles & Aspect-Ratio constraint (Excalidraw pattern)
-    if (mode === 'resizing' && activeHandle && dragStartPointRef.current && initialResizeBoundsRef.current) {
+    if (
+      mode === 'resizing' &&
+      activeHandle &&
+      dragStartPointRef.current &&
+      initialResizeBoundsRef.current
+    ) {
       const origBounds = initialResizeBoundsRef.current;
       const startPoint = dragStartPointRef.current;
       const origMap = originalElementsMapRef.current;
@@ -329,11 +346,11 @@ export default function Canvas({ roomSlug, theme = 'light' }: CanvasProps) {
               worldPoint,
               startPoint,
               origBounds,
-              keepAspectRatio
+              keepAspectRatio,
             );
           }
           return el;
-        })
+        }),
       );
       return;
     }
@@ -362,7 +379,7 @@ export default function Canvas({ roomSlug, theme = 'light' }: CanvasProps) {
         drawingElement,
         dragStartPointRef.current,
         worldPoint,
-        e.shiftKey
+        e.shiftKey,
       );
       setDrawingElement(updated);
       return;
@@ -454,7 +471,7 @@ export default function Canvas({ roomSlug, theme = 'light' }: CanvasProps) {
 
     if (selectedIds.length > 0) {
       setElements((prev) =>
-        prev.map((el) => (selectedIds.includes(el.id) ? { ...el, ...updates } : el))
+        prev.map((el) => (selectedIds.includes(el.id) ? { ...el, ...updates } : el)),
       );
     }
   };
@@ -618,7 +635,7 @@ export default function Canvas({ roomSlug, theme = 'light' }: CanvasProps) {
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 h-screen w-screen overflow-hidden select-none bg-[#FAF9F6]"
+      className="fixed inset-0 h-screen w-screen overflow-hidden bg-[#FAF9F6] select-none"
     >
       {/* Top Navigation Bar: Brand, Room Slug, Live Status & Share */}
       <CanvasNav roomSlug={roomSlug} />
@@ -657,32 +674,32 @@ export default function Canvas({ roomSlug, theme = 'light' }: CanvasProps) {
 
       {/* Bottom-Left Viewport Controls (Desktop) */}
       {mounted && (
-        <div className="hidden lg:flex fixed bottom-4 left-16 z-20 items-center gap-1.5 p-1 bg-white rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_#000] text-xs font-black select-none">
+        <div className="fixed bottom-4 left-16 z-20 hidden items-center gap-1.5 rounded-xl border-2 border-black bg-white p-1 text-xs font-black shadow-[3px_3px_0px_0px_#000] select-none lg:flex">
           <button
             onClick={handleZoomOut}
-            className="size-7 rounded-lg border-2 border-black bg-white hover:bg-[#FEF08A] flex items-center justify-center transition-all cursor-pointer shadow-[1px_1px_0px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+            className="flex size-7 cursor-pointer items-center justify-center rounded-lg border-2 border-black bg-white shadow-[1px_1px_0px_0px_#000] transition-all hover:bg-[#FEF08A] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
             title="Zoom out"
           >
             <Minus className="h-3.5 w-3.5 text-black" />
           </button>
           <button
             onClick={handleResetZoom}
-            className="px-2 h-7 rounded-lg border-2 border-black bg-white hover:bg-[#FEF08A] flex items-center justify-center font-mono text-xs transition-all cursor-pointer shadow-[1px_1px_0px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+            className="flex h-7 cursor-pointer items-center justify-center rounded-lg border-2 border-black bg-white px-2 font-mono text-xs shadow-[1px_1px_0px_0px_#000] transition-all hover:bg-[#FEF08A] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
             title="Reset zoom to 100%"
           >
             {Math.round(viewport.zoom * 100)}%
           </button>
           <button
             onClick={handleZoomIn}
-            className="size-7 rounded-lg border-2 border-black bg-white hover:bg-[#FEF08A] flex items-center justify-center transition-all cursor-pointer shadow-[1px_1px_0px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+            className="flex size-7 cursor-pointer items-center justify-center rounded-lg border-2 border-black bg-white shadow-[1px_1px_0px_0px_#000] transition-all hover:bg-[#FEF08A] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
             title="Zoom in"
           >
             <Plus className="h-3.5 w-3.5 text-black" />
           </button>
-          <div className="w-[1px] h-4 bg-black/20 mx-0.5" />
+          <div className="mx-0.5 h-4 w-[1px] bg-black/20" />
           <button
             onClick={handleResetZoom}
-            className="size-7 rounded-lg border-2 border-black bg-white hover:bg-[#FEF08A] flex items-center justify-center transition-all cursor-pointer shadow-[1px_1px_0px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+            className="flex size-7 cursor-pointer items-center justify-center rounded-lg border-2 border-black bg-white shadow-[1px_1px_0px_0px_#000] transition-all hover:bg-[#FEF08A] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
             title="Reset origin & zoom"
           >
             <RotateCcw className="h-3.5 w-3.5 text-black" />
@@ -692,17 +709,17 @@ export default function Canvas({ roomSlug, theme = 'light' }: CanvasProps) {
 
       {/* Bottom-Right Neo-Brutalist HUD */}
       {mounted && (
-        <div className="fixed bottom-4 right-4 z-20 flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white border-2 border-black shadow-[3px_3px_0px_0px_#000] text-xs font-black text-black pointer-events-none select-none">
+        <div className="pointer-events-none fixed right-4 bottom-4 z-20 flex items-center gap-2 rounded-xl border-2 border-black bg-white px-3.5 py-1.5 text-xs font-black text-black shadow-[3px_3px_0px_0px_#000] select-none">
           <div className="flex items-center gap-1">
             <span className="text-neutral-500">Shapes:</span>
-            <span className="bg-[#FEF08A] border border-black px-1.5 py-0.2 rounded text-[11px] font-mono">
+            <span className="py-0.2 rounded border border-black bg-[#FEF08A] px-1.5 font-mono text-[11px]">
               {elements.length}
             </span>
           </div>
           <span className="text-black/30">|</span>
           <div className="flex items-center gap-1">
             <span className="text-neutral-500">Selected:</span>
-            <span className="bg-[#DCFCE7] border border-black px-1.5 py-0.2 rounded text-[11px] font-mono">
+            <span className="py-0.2 rounded border border-black bg-[#DCFCE7] px-1.5 font-mono text-[11px]">
               {selectedIds.length}
             </span>
           </div>

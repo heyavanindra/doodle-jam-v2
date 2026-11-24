@@ -34,11 +34,7 @@ export function worldToScreen(world: Point, viewport: Viewport): Point {
  * Smoothly zooms in or out around an anchor point on the screen (such as cursor pointer position).
  * Keeps the world point under the cursor in the exact same screen location after zoom.
  */
-export function zoomAtPoint(
-  targetZoom: number,
-  screenAnchor: Point,
-  viewport: Viewport
-): Viewport {
+export function zoomAtPoint(targetZoom: number, screenAnchor: Point, viewport: Viewport): Viewport {
   const nextZoom = clampZoom(targetZoom);
   if (nextZoom === viewport.zoom) return viewport;
 
@@ -67,7 +63,7 @@ export function zoomAtPoint(
 export function applyViewportTransform(
   ctx: CanvasRenderingContext2D,
   viewport: Viewport,
-  dpr: number
+  dpr: number,
 ) {
   ctx.setTransform(
     dpr * viewport.zoom,
@@ -75,6 +71,6 @@ export function applyViewportTransform(
     0,
     dpr * viewport.zoom,
     dpr * viewport.offsetX,
-    dpr * viewport.offsetY
+    dpr * viewport.offsetY,
   );
 }

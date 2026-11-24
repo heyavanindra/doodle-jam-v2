@@ -16,11 +16,11 @@ export const STROKE_PALETTE = [
 
 export const FILL_PALETTE = [
   'transparent', // None / Hollow
-  '#DCFCE7',     // Mint Green (Theme background tint)
-  '#FEF08A',     // Pastel Lemon
-  '#E0F2FE',     // Sky Blue
-  '#FFEDD5',     // Soft Peach
-  '#F3E8FF',     // Lavender Purple
-  '#FEE2E2',     // Soft Rose
-  '#F3F4F6',     // Light Chalk Gray
+  '#DCFCE7', // Mint Green (Theme background tint)
+  '#FEF08A', // Pastel Lemon
+  '#E0F2FE', // Sky Blue
+  '#FFEDD5', // Soft Peach
+  '#F3E8FF', // Lavender Purple
+  '#FEE2E2', // Soft Rose
+  '#F3F4F6', // Light Chalk Gray
 ] as const;

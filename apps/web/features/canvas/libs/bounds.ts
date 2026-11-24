@@ -84,7 +84,7 @@ export function doBoundsIntersect(a: Bounds, b: Bounds): boolean {
  */
 export function getResizeHandles(
   bounds: Bounds,
-  zoom: number
+  zoom: number,
 ): Record<ResizeHandle, { x: number; y: number; size: number }> {
   const [minX, minY, maxX, maxY] = bounds;
   const midX = (minX + maxX) / 2;
@@ -109,7 +109,7 @@ export function getResizeHandles(
 export function getResizeHandleAtPoint(
   worldPoint: Point,
   bounds: Bounds,
-  zoom: number
+  zoom: number,
 ): ResizeHandle | null {
   const handles = getResizeHandles(bounds, zoom);
   const hitRadius = RESIZE_HANDLE_HIT_RADIUS / zoom;

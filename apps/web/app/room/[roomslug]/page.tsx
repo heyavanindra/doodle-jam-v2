@@ -13,7 +13,7 @@ export default function RoomPage() {
         : 'default';
 
   return (
-    <main className="fixed inset-0 h-screen w-screen overflow-hidden bg-background">
+    <main className="bg-background fixed inset-0 h-screen w-screen overflow-hidden">
       <Canvas roomSlug={roomslug} />
     </main>
   );

@@ -42,8 +42,7 @@ function isPointInPolygon(point: Point, polygon: Point[]): boolean {
     const yj = polygon[j]!.y;
 
     const intersect =
-      yi > point.y !== yj > point.y &&
-      point.x < ((xj - xi) * (point.y - yi)) / (yj - yi) + xi;
+      yi > point.y !== yj > point.y && point.x < ((xj - xi) * (point.y - yi)) / (yj - yi) + xi;
     if (intersect) inside = !inside;
   }
   return inside;
@@ -53,11 +52,7 @@ function isPointInPolygon(point: Point, polygon: Point[]): boolean {
  * Hit tests a point against a CanvasElement with zoom-scaled tolerance.
  * Handles both filled shapes (interior hit) and unfilled shapes (border hit).
  */
-export function isPointInElement(
-  point: Point,
-  element: CanvasElement,
-  zoom: number
-): boolean {
+export function isPointInElement(point: Point, element: CanvasElement, zoom: number): boolean {
   const tolerance = BASE_TOLERANCE / zoom;
   const isFilled = element.fillStyle !== 'none' && element.fill !== 'transparent';
 
@@ -119,8 +114,7 @@ export function isPointInElement(
       const cy = minY + ry;
 
       const normalizedDist =
-        Math.pow(point.x - cx, 2) / Math.pow(rx, 2) +
-        Math.pow(point.y - cy, 2) / Math.pow(ry, 2);
+        Math.pow(point.x - cx, 2) / Math.pow(rx, 2) + Math.pow(point.y - cy, 2) / Math.pow(ry, 2);
 
       if (isFilled) {
         return normalizedDist <= 1.05;
@@ -174,7 +168,7 @@ export function isPointInElement(
 export function getElementAtPosition(
   elements: CanvasElement[],
   point: Point,
-  zoom: number
+  zoom: number,
 ): CanvasElement | null {
   for (let i = elements.length - 1; i >= 0; i--) {
     const el = elements[i]!;
@@ -191,7 +185,7 @@ export function getElementAtPosition(
 export function getElementsInBox(
   elements: CanvasElement[],
   boxStart: Point,
-  boxEnd: Point
+  boxEnd: Point,
 ): CanvasElement[] {
   const minX = Math.min(boxStart.x, boxEnd.x);
   const maxX = Math.max(boxStart.x, boxEnd.x);

@@ -10,11 +10,11 @@ export default function DashboardPage() {
   return (
     <div className="bg-background text-foreground min-h-screen">
       <Navbar />
-      <main className="max-w-6xl mx-auto px-6 py-12 flex flex-col gap-8">
+      <main className="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-12">
         {/* Welcome Section */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b-2 border-black pb-8">
+        <div className="flex flex-col items-start justify-between gap-4 border-b-2 border-black pb-8 sm:flex-row sm:items-center">
           <div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-neutral-900">
+            <h1 className="text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl">
               Your Doodle Jam Workspace
             </h1>
             <p className="mt-2 text-base font-medium text-neutral-700">
@@ -23,7 +23,7 @@ export default function DashboardPage() {
           </div>
 
           <Link href={`/room/${newRoomId}`}>
-            <button className="bg-main flex items-center gap-2 rounded-full border-3 border-black px-6 py-3 text-base font-black text-black shadow-[4px_4px_0px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000] transition-all cursor-pointer">
+            <button className="bg-main flex cursor-pointer items-center gap-2 rounded-full border-3 border-black px-6 py-3 text-base font-black text-black shadow-[4px_4px_0px_0px_#000] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000]">
               <Plus className="h-5 w-5" />
               <span>New Board</span>
             </button>
@@ -32,12 +32,12 @@ export default function DashboardPage() {
 
         {/* Board Cards */}
         <div className="flex flex-col gap-4">
-          <h2 className="text-xl font-bold flex items-center gap-2">
+          <h2 className="flex items-center gap-2 text-xl font-bold">
             <Clock className="h-5 w-5 text-neutral-700" />
             <span>Quick Start Boards</span>
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {[
               {
                 slug: 'architecture-diagram',
@@ -61,7 +61,7 @@ export default function DashboardPage() {
               <Link key={board.slug} href={`/room/${board.slug}`} className="group">
                 <div
                   style={{ backgroundColor: board.color }}
-                  className="rounded-3xl border-3 border-black p-6 shadow-[5px_5px_0px_0px_#000] group-hover:translate-x-[2px] group-hover:translate-y-[2px] group-hover:shadow-[3px_3px_0px_0px_#000] transition-all flex flex-col justify-between h-48 cursor-pointer"
+                  className="flex h-48 cursor-pointer flex-col justify-between rounded-3xl border-3 border-black p-6 shadow-[5px_5px_0px_0px_#000] transition-all group-hover:translate-x-[2px] group-hover:translate-y-[2px] group-hover:shadow-[3px_3px_0px_0px_#000]"
                 >
                   <div>
                     <h3 className="text-lg font-black text-black group-hover:underline">
@@ -72,9 +72,9 @@ export default function DashboardPage() {
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs font-bold text-neutral-900 border-t-2 border-black/20 pt-3">
+                  <div className="flex items-center justify-between border-t-2 border-black/20 pt-3 text-xs font-bold text-neutral-900">
                     <span className="font-mono">/room/{board.slug}</span>
-                    <span className="flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                    <span className="flex items-center gap-1 transition-transform group-hover:translate-x-1">
                       Open <ArrowRight className="h-3.5 w-3.5" />
                     </span>
                   </div>

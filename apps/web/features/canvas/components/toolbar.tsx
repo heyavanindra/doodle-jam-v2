@@ -21,12 +21,7 @@ interface ToolbarProps {
   elementCount: number;
 }
 
-export function Toolbar({
-  activeTool,
-  setActiveTool,
-  onClear,
-  elementCount,
-}: ToolbarProps) {
+export function Toolbar({ activeTool, setActiveTool, onClear, elementCount }: ToolbarProps) {
   const tools: { type: ToolType; icon: React.ReactNode; label: string; shortcut: string }[] = [
     {
       type: 'hand',
@@ -79,8 +74,8 @@ export function Toolbar({
   ];
 
   return (
-    <div className="fixed bottom-3 lg:bottom-auto lg:top-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 sm:gap-1.5 p-1 sm:p-1.5 bg-white rounded-2xl border-3 border-black shadow-[4px_4px_0px_0px_#000] select-none transition-all max-w-[calc(100vw-24px)] overflow-x-auto scrollbar-none">
-      <div className="flex items-center gap-1 shrink-0">
+    <div className="fixed bottom-3 left-1/2 z-30 scrollbar-none flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-2xl border-3 border-black bg-white p-1 shadow-[4px_4px_0px_0px_#000] transition-all select-none sm:gap-1.5 sm:p-1.5 lg:top-4 lg:bottom-auto">
+      <div className="flex shrink-0 items-center gap-1">
         {tools.map((tool) => {
           const isActive = activeTool === tool.type;
           return (
@@ -88,10 +83,10 @@ export function Toolbar({
               key={tool.type}
               onClick={() => setActiveTool(tool.type)}
               title={`${tool.label} (${tool.shortcut})`}
-              className={`relative size-9 sm:size-10 rounded-xl flex items-center justify-center transition-all cursor-pointer shrink-0 ${
+              className={`relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-all sm:size-10 ${
                 isActive
-                  ? 'bg-main text-black font-black border-2 border-black shadow-[2px_2px_0px_0px_#000] -translate-y-0.5'
-                  : 'bg-transparent text-neutral-800 hover:bg-[#FEF08A] hover:text-black hover:border-2 hover:border-black border-2 border-transparent'
+                  ? 'bg-main -translate-y-0.5 border-2 border-black font-black text-black shadow-[2px_2px_0px_0px_#000]'
+                  : 'border-2 border-transparent bg-transparent text-neutral-800 hover:border-2 hover:border-black hover:bg-[#FEF08A] hover:text-black'
               }`}
             >
               {tool.icon}
@@ -100,14 +95,14 @@ export function Toolbar({
         })}
       </div>
 
-      <div className="h-6 w-0.5 bg-black/20 mx-0.5 shrink-0" />
+      <div className="mx-0.5 h-6 w-0.5 shrink-0 bg-black/20" />
 
       {/* Clear Canvas Action */}
       <button
         onClick={onClear}
         disabled={elementCount === 0}
         title="Clear entire canvas"
-        className="size-9 sm:size-10 rounded-xl flex items-center justify-center text-neutral-700 hover:bg-[#FEE2E2] hover:text-red-700 hover:border-2 hover:border-black border-2 border-transparent transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer shrink-0"
+        className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-transparent text-neutral-700 transition-all hover:border-2 hover:border-black hover:bg-[#FEE2E2] hover:text-red-700 disabled:pointer-events-none disabled:opacity-30 sm:size-10"
       >
         <Trash2 className="h-4 w-4" />
       </button>

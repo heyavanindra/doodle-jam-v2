@@ -21,15 +21,15 @@ export function CanvasNav({ roomSlug = 'default' }: CanvasNavProps) {
   };
 
   return (
-    <header className="fixed top-3 sm:top-4 left-3 sm:left-4 right-3 sm:right-4 z-20 flex items-center justify-between pointer-events-none select-none">
+    <header className="pointer-events-none fixed top-3 right-3 left-3 z-20 flex items-center justify-between select-none sm:top-4 sm:right-4 sm:left-4">
       {/* Left: Brand + Room Breadcrumb */}
-      <div className="flex items-center gap-1.5 sm:gap-2.5 pointer-events-auto">
+      <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2.5">
         <Link
           href="/dashboard"
-          className="flex items-center gap-1.5 sm:gap-2 bg-white rounded-full border-2 border-black px-2.5 sm:px-3 py-1.5 shadow-[2px_2px_0px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all group cursor-pointer"
+          className="group flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-black bg-white px-2.5 py-1.5 shadow-[2px_2px_0px_0px_#000] transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none sm:gap-2 sm:px-3"
           title="Back to dashboard"
         >
-          <ArrowLeft className="h-4 w-4 text-black group-hover:-translate-x-0.5 transition-transform" />
+          <ArrowLeft className="h-4 w-4 text-black transition-transform group-hover:-translate-x-0.5" />
           <Image
             src="/doodlejam-icon.svg"
             alt="DoodleJam"
@@ -37,34 +37,34 @@ export function CanvasNav({ roomSlug = 'default' }: CanvasNavProps) {
             height={20}
             className="size-5 shrink-0"
           />
-          <span className="text-xs font-black tracking-tight text-black hidden sm:inline">
+          <span className="hidden text-xs font-black tracking-tight text-black sm:inline">
             DoodleJam
           </span>
         </Link>
 
         {/* Room Slug Pill */}
-        <div className="flex items-center gap-1 bg-white rounded-full border-2 border-black px-2.5 sm:px-3 py-1.5 shadow-[2px_2px_0px_0px_#000] text-xs font-black text-black">
-          <span className="text-neutral-400 font-mono">/</span>
-          <span className="font-mono max-w-[85px] sm:max-w-[150px] truncate">{roomSlug}</span>
+        <div className="flex items-center gap-1 rounded-full border-2 border-black bg-white px-2.5 py-1.5 text-xs font-black text-black shadow-[2px_2px_0px_0px_#000] sm:px-3">
+          <span className="font-mono text-neutral-400">/</span>
+          <span className="max-w-[85px] truncate font-mono sm:max-w-[150px]">{roomSlug}</span>
         </div>
       </div>
 
       {/* Right: Live Status & Share Action */}
-      <div className="flex items-center gap-2 pointer-events-auto">
+      <div className="pointer-events-auto flex items-center gap-2">
         {/* Live Multiplayer Status */}
-        <div className="hidden md:flex items-center gap-1.5 bg-[#DCFCE7] rounded-full border-2 border-black px-3 py-1.5 shadow-[2px_2px_0px_0px_#000] text-xs font-black text-black">
-          <span className="size-2 rounded-full bg-[#05E17A] animate-ping" />
+        <div className="hidden items-center gap-1.5 rounded-full border-2 border-black bg-[#DCFCE7] px-3 py-1.5 text-xs font-black text-black shadow-[2px_2px_0px_0px_#000] md:flex">
+          <span className="size-2 animate-ping rounded-full bg-[#05E17A]" />
           <span>Live Canvas</span>
         </div>
 
         {/* Share Button */}
         <button
           onClick={handleCopyLink}
-          className="flex items-center gap-1.5 bg-main hover:bg-[#04cb6e] rounded-full border-2 border-black px-3 sm:px-3.5 py-1.5 shadow-[2px_2px_0px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none text-xs font-black text-black transition-all cursor-pointer"
+          className="bg-main flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-black px-3 py-1.5 text-xs font-black text-black shadow-[2px_2px_0px_0px_#000] transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-[#04cb6e] hover:shadow-none sm:px-3.5"
           title="Copy room link to invite teammates"
         >
           {copied ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
-          <span className="hidden xs:inline sm:inline">{copied ? 'Copied!' : 'Share'}</span>
+          <span className="xs:inline hidden sm:inline">{copied ? 'Copied!' : 'Share'}</span>
         </button>
       </div>
     </header>

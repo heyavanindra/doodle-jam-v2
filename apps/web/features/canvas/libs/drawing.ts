@@ -33,7 +33,7 @@ export function drawInfiniteGrid(
   ctx: CanvasRenderingContext2D,
   dimensions: CanvasDimensions,
   viewport: Viewport,
-  theme: GridTheme = LIGHT_GRID_THEME
+  theme: GridTheme = LIGHT_GRID_THEME,
 ) {
   const { cssWidth, cssHeight, dpr } = dimensions;
 
@@ -112,13 +112,7 @@ export function getRoughOptions(element: CanvasElement): Options {
 /**
  * Draws a hand-drawn arrowhead at the tip of an arrow.
  */
-function drawArrowhead(
-  rc: RoughCanvas,
-  p1: Point,
-  p2: Point,
-  options: Options,
-  size = 14
-) {
+function drawArrowhead(rc: RoughCanvas, p1: Point, p2: Point, options: Options, size = 14) {
   const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
   const leftX = p2.x - size * Math.cos(angle - Math.PI / 6);
   const leftY = p2.y - size * Math.sin(angle - Math.PI / 6);
@@ -135,7 +129,7 @@ function drawArrowhead(
       ...options,
       fillStyle: 'solid',
       strokeWidth: options.strokeWidth || 2,
-    }
+    },
   );
 }
 
@@ -145,7 +139,7 @@ function drawArrowhead(
 export function drawElement(
   rc: RoughCanvas,
   ctx: CanvasRenderingContext2D,
-  element: CanvasElement
+  element: CanvasElement,
 ) {
   ctx.save();
   ctx.globalAlpha = element.opacity;
@@ -179,7 +173,7 @@ export function drawElement(
           [x + w / 2, y + h],
           [x, y + h / 2],
         ],
-        options
+        options,
       );
       break;
     }
@@ -190,7 +184,7 @@ export function drawElement(
         element.y + element.height / 2,
         element.width,
         element.height,
-        options
+        options,
       );
       break;
     }
@@ -221,7 +215,7 @@ export function drawElement(
           { x: pPrev[0], y: pPrev[1] },
           { x: pLast[0], y: pLast[1] },
           options,
-          Math.max(12, element.strokeWidth * 6)
+          Math.max(12, element.strokeWidth * 6),
         );
       }
       break;
@@ -274,7 +268,7 @@ export function drawElement(
 export function drawSceneElements(
   rc: RoughCanvas,
   ctx: CanvasRenderingContext2D,
-  elements: CanvasElement[]
+  elements: CanvasElement[],
 ) {
   for (const element of elements) {
     drawElement(rc, ctx, element);
@@ -289,7 +283,7 @@ export function drawSelection(
   ctx: CanvasRenderingContext2D,
   selectedElements: CanvasElement[],
   zoom: number,
-  selectionColor = '#000000'
+  selectionColor = '#000000',
 ) {
   if (selectedElements.length === 0) return;
 
@@ -336,7 +330,7 @@ export function drawMarquee(
   current: Point,
   zoom: number,
   fillColor = 'rgba(5, 225, 122, 0.16)',
-  strokeColor = '#000000'
+  strokeColor = '#000000',
 ) {
   const x = Math.min(start.x, current.x);
   const y = Math.min(start.y, current.y);

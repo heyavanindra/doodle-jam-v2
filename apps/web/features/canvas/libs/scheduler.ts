@@ -18,7 +18,7 @@ export function throttleRAF<T extends unknown[]>(
   targetWindow: Pick<Window, 'requestAnimationFrame' | 'cancelAnimationFrame'> = typeof window !==
   'undefined'
     ? window
-    : ({} as Window)
+    : ({} as Window),
 ): ThrottledRAF<T> {
   let rafId: number | null = null;
   let latestArgs: T | null = null;

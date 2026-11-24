@@ -31,7 +31,7 @@ export function createElement(
   type: DrawableTool,
   startPoint: Point,
   style: ElementStyle = DEFAULT_ELEMENT_STYLE,
-  zIndex = 0
+  zIndex = 0,
 ): CanvasElement {
   const seed = Math.floor(Math.random() * 2147483647);
   const id = crypto.randomUUID();
@@ -110,7 +110,7 @@ export function updateDrawingElement(
   element: CanvasElement,
   startPoint: Point,
   currentPoint: Point,
-  shiftKey: boolean
+  shiftKey: boolean,
 ): CanvasElement {
   switch (element.type) {
     case 'rectangle':

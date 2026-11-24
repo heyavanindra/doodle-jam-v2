@@ -15,13 +15,9 @@ interface UseCanvasDpiOptions {
   onResize?: (dimensions: CanvasDimensions) => void;
 }
 
-export function useCanvasDpi({
-  containerRef,
-  canvasRef,
-  onResize,
-}: UseCanvasDpiOptions) {
+export function useCanvasDpi({ containerRef, canvasRef, onResize }: UseCanvasDpiOptions) {
   const [dimensions, setDimensions] = useState<CanvasDimensions>(() =>
-    calculateCanvasDimensions(800, 600, getDevicePixelRatio())
+    calculateCanvasDimensions(800, 600, getDevicePixelRatio()),
   );
 
   useEffect(() => {

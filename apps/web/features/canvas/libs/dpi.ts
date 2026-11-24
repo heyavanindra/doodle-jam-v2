@@ -29,7 +29,7 @@ export function getDevicePixelRatio(): number {
 export function calculateCanvasDimensions(
   cssWidth: number,
   cssHeight: number,
-  dpr: number = getDevicePixelRatio()
+  dpr: number = getDevicePixelRatio(),
 ): CanvasDimensions {
   const safeDpr = Math.max(1, dpr);
   return {
@@ -48,7 +48,7 @@ export function calculateCanvasDimensions(
  */
 export function setupCanvasDpi(
   canvas: HTMLCanvasElement,
-  dimensions: CanvasDimensions
+  dimensions: CanvasDimensions,
 ): CanvasRenderingContext2D | null {
   const { cssWidth, cssHeight, bufferWidth, bufferHeight, dpr } = dimensions;
 

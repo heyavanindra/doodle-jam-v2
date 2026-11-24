@@ -18,7 +18,7 @@ export function moveElements(
   elements: CanvasElement[],
   selectedIds: string[],
   dx: number,
-  dy: number
+  dy: number,
 ): CanvasElement[] {
   if (dx === 0 && dy === 0) return elements;
   const set = new Set(selectedIds);
@@ -43,7 +43,7 @@ export function resizeElement(
   currentPoint: Point,
   startPoint: Point,
   initialBounds: Bounds,
-  keepAspectRatio = false
+  keepAspectRatio = false,
 ): CanvasElement {
   // Defensive check: guard against undefined/null/invalid initialBounds
   if (!initialBounds || !Array.isArray(initialBounds) || initialBounds.length < 4) {
@@ -136,7 +136,11 @@ export function resizeElement(
   const finalH = Math.max(5, relH * boxH);
 
   // Linear and freehand pencil shapes: scale internal point offsets
-  if (origElement.type === 'line' || origElement.type === 'arrow' || origElement.type === 'pencil') {
+  if (
+    origElement.type === 'line' ||
+    origElement.type === 'arrow' ||
+    origElement.type === 'pencil'
+  ) {
     const origElemW = Math.max(1, origElement.width);
     const origElemH = Math.max(1, origElement.height);
     const scaleX = finalW / origElemW;
