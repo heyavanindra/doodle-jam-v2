@@ -1,4 +1,4 @@
-import { Bounds, CanvasElement, Point, ResizeHandle } from '../types';
+import { Bounds, CanvasElement, FontSize, Point, ResizeHandle } from '../types';
 
 /**
  * Translates an element's world coordinates by (dx, dy).
@@ -26,16 +26,82 @@ export function moveElements(
 }
 
 /**
+ * Directly repositions the start or end vertex of a 2-point line or arrow (Excalidraw standard).
+ */
+export function resizeLinearEndpoint(
+  element: CanvasElement,
+  endpoint: 'start' | 'end',
+  currentWorldPoint: Point,
+): CanvasElement {
+  if (element.type !== 'line' && element.type !== 'arrow') return element;
+  const points = element.points ?? [
+    { x: 0, y: 0 },
+    { x: 1, y: 1 },
+  ];
+  const p0 = points[0] ?? { x: 0, y: 0 };
+  const p1 = points[1] ?? { x: 0, y: 0 };
+
+  if (endpoint === 'start') {
+    // Moving start point:
+    // The absolute world coordinate of the end point remains anchored
+    const endWorldX = element.x + p1.x;
+    const endWorldY = element.y + p1.y;
+
+    const newX = currentWorldPoint.x;
+    const newY = currentWorldPoint.y;
+
+    // Vector from new start point to anchored end point
+    const newP1 = {
+      x: endWorldX - newX,
+      y: endWorldY - newY,
+    };
+
+    const width = Math.max(1, Math.abs(newP1.x));
+    const height = Math.max(1, Math.abs(newP1.y));
+
+    return {
+      ...element,
+      x: newX,
+      y: newY,
+      width,
+      height,
+      points: [{ x: 0, y: 0 }, newP1],
+    };
+  } else {
+    // Moving end point:
+    // Start point (element.x, element.y) remains anchored
+    const newP1 = {
+      x: currentWorldPoint.x - element.x,
+      y: currentWorldPoint.y - element.y,
+    };
+
+    const width = Math.max(1, Math.abs(newP1.x));
+    const height = Math.max(1, Math.abs(newP1.y));
+
+    return {
+      ...element,
+      width,
+      height,
+      points: [{ x: 0, y: 0 }, newP1],
+    };
+  }
+}
+
+export interface ResizeOptions {
+  keepAspectRatio?: boolean;
+  fromCenter?: boolean;
+}
+
+/**
  * Resizes an element relative to an active transform handle based on its original snapshot.
  *
  * Implements Excalidraw-grade transform mechanics:
- * - Pure calculation from original element snapshot (`origElement`), preventing frame-over-frame compounding drift.
- * - Defensive validation of `initialBounds` against null/undefined.
- * - Support for all 8 directional handles (corners + midpoints).
- * - Aspect ratio constraint locking when Shift key is pressed.
- * - Multi-element relative positioning within common bounding box.
- * - Graceful flipping across axes when dragging across opposite side.
- * - Proportional point scaling for linear (line, arrow) and freehand (pencil) paths.
+ * - Pure calculation from original snapshot (`origElement`), preventing frame-over-frame drift.
+ * - Symmetrical expansion from center when `fromCenter` (Alt key) is active.
+ * - Aspect ratio constraint locking when `keepAspectRatio` (Shift key) is active.
+ * - Smooth axis-crossing flipping (mirrors dimensions and point sets without jumping).
+ * - Proportional text font size scaling on corner handles.
+ * - True point coordinate rescaling for freehand pencil strokes.
  */
 export function resizeElement(
   origElement: CanvasElement,
@@ -43,12 +109,14 @@ export function resizeElement(
   currentPoint: Point,
   startPoint: Point,
   initialBounds: Bounds,
-  keepAspectRatio = false,
+  options: ResizeOptions = {},
 ): CanvasElement {
   // Defensive check: guard against undefined/null/invalid initialBounds
   if (!initialBounds || !Array.isArray(initialBounds) || initialBounds.length < 4) {
     return origElement;
   }
+
+  const { keepAspectRatio = false, fromCenter = false } = options;
 
   const [origMinX, origMinY, origMaxX, origMaxY] = initialBounds;
   let origW = origMaxX - origMinX;
@@ -56,21 +124,43 @@ export function resizeElement(
   if (origW === 0) origW = 1;
   if (origH === 0) origH = 1;
 
-  const dx = currentPoint.x - startPoint.x;
-  const dy = currentPoint.y - startPoint.y;
+  let dx = currentPoint.x - startPoint.x;
+  let dy = currentPoint.y - startPoint.y;
 
   let newMinX = origMinX;
   let newMaxX = origMaxX;
   let newMinY = origMinY;
   let newMaxY = origMaxY;
 
-  // Apply delta according to handle direction
-  if (handle.includes('e')) newMaxX += dx;
-  if (handle.includes('s')) newMaxY += dy;
-  if (handle.includes('w')) newMinX += dx;
-  if (handle.includes('n')) newMinY += dy;
+  // 1. Symmetrical resize from center (Alt key)
+  if (fromCenter) {
+    const cx = (origMinX + origMaxX) / 2;
+    const cy = (origMinY + origMaxY) / 2;
 
-  // Aspect Ratio Constraint (Shift key held on handles)
+    if (handle.includes('e')) {
+      newMaxX = origMaxX + dx;
+      newMinX = origMinX - dx;
+    } else if (handle.includes('w')) {
+      newMinX = origMinX + dx;
+      newMaxX = origMaxX - dx;
+    }
+
+    if (handle.includes('s')) {
+      newMaxY = origMaxY + dy;
+      newMinY = origMinY - dy;
+    } else if (handle.includes('n')) {
+      newMinY = origMinY + dy;
+      newMaxY = origMaxY - dy;
+    }
+  } else {
+    // Standard directional resize
+    if (handle.includes('e')) newMaxX += dx;
+    if (handle.includes('s')) newMaxY += dy;
+    if (handle.includes('w')) newMinX += dx;
+    if (handle.includes('n')) newMinY += dy;
+  }
+
+  // 2. Aspect Ratio Constraint (Shift key held)
   if (keepAspectRatio) {
     const origRatio = origW / origH;
     const currentW = newMaxX - newMinX;
@@ -135,16 +225,47 @@ export function resizeElement(
   const finalW = Math.max(5, relW * boxW);
   const finalH = Math.max(5, relH * boxH);
 
-  // Linear and freehand pencil shapes: scale internal point offsets
+  // 3. Text element: scale font size proportionally on corner handle resize
+  if (origElement.type === 'text') {
+    let fontSize = origElement.fontSize;
+    if (handle.length === 2) {
+      const scale = finalW / Math.max(1, origElement.width);
+      const scaledSize = Math.round(origElement.fontSize * scale);
+      // Clamp to supported font sizes
+      if (scaledSize <= 18) fontSize = 16;
+      else if (scaledSize <= 24) fontSize = 20;
+      else if (scaledSize <= 32) fontSize = 28;
+      else fontSize = 36;
+    }
+    return {
+      ...origElement,
+      x: finalX,
+      y: finalY,
+      width: finalW,
+      height: finalH,
+      fontSize,
+    };
+  }
+
+  // 4. Linear and freehand pencil shapes: scale internal point offsets with true bounds
   if (
     origElement.type === 'line' ||
     origElement.type === 'arrow' ||
     origElement.type === 'pencil'
   ) {
-    const origElemW = Math.max(1, origElement.width);
-    const origElemH = Math.max(1, origElement.height);
-    const scaleX = finalW / origElemW;
-    const scaleY = finalH / origElemH;
+    const xs = (origElement.points || []).map((pt) => pt.x);
+    const ys = (origElement.points || []).map((pt) => pt.y);
+    const origPtsW = Math.max(
+      1,
+      xs.length > 0 ? Math.max(...xs) - Math.min(...xs) : origElement.width,
+    );
+    const origPtsH = Math.max(
+      1,
+      ys.length > 0 ? Math.max(...ys) - Math.min(...ys) : origElement.height,
+    );
+
+    const scaleX = finalW / origPtsW;
+    const scaleY = finalH / origPtsH;
 
     const scaledPoints = (origElement.points || []).map((pt) => ({
       x: isFlippedX ? finalW - pt.x * scaleX : pt.x * scaleX,
@@ -161,6 +282,7 @@ export function resizeElement(
     };
   }
 
+  // 5. Standard 2D shapes: rectangle, diamond, ellipse
   return {
     ...origElement,
     x: finalX,

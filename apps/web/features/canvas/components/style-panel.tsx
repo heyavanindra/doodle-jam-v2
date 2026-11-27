@@ -2,7 +2,9 @@
 
 import React, { useState } from 'react';
 import {
+  ArrowDown,
   ArrowDownToLine,
+  ArrowUp,
   ArrowUpToLine,
   ChevronLeft,
   ChevronRight,
@@ -25,6 +27,8 @@ interface StylePanelProps {
   activeStyle: ElementStyle;
   selectedElements: CanvasElement[];
   onStyleChange: (updates: Partial<ElementStyle>) => void;
+  onBringForward?: () => void;
+  onSendBackward?: () => void;
   onBringToFront: () => void;
   onSendToBack: () => void;
   onDuplicate: () => void;
@@ -35,6 +39,8 @@ export function StylePanel({
   activeStyle,
   selectedElements,
   onStyleChange,
+  onBringForward,
+  onSendBackward,
   onBringToFront,
   onSendToBack,
   onDuplicate,
@@ -285,26 +291,47 @@ export function StylePanel({
 
         {/* 9. Layering & Item Actions (Only when elements selected) */}
         {hasSelected && (
-          <div className="flex flex-col gap-2 border-t-2 border-black pt-2">
+          <div className="flex flex-col gap-2.5 border-t-2 border-black pt-2.5">
+            <span className="text-xs font-black tracking-wider text-black uppercase">Layers</span>
+            <div className="grid grid-cols-4 gap-1.5">
+              <button
+                type="button"
+                onClick={onBringForward}
+                className="flex cursor-pointer items-center justify-center rounded-xl border-2 border-black bg-white p-2 text-xs font-black shadow-[2px_2px_0px_0px_#000] transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-neutral-100 hover:shadow-none"
+                title="Bring forward (Ctrl + ])"
+              >
+                <ArrowUp className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={onSendBackward}
+                className="flex cursor-pointer items-center justify-center rounded-xl border-2 border-black bg-white p-2 text-xs font-black shadow-[2px_2px_0px_0px_#000] transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-neutral-100 hover:shadow-none"
+                title="Send backward (Ctrl + [)"
+              >
+                <ArrowDown className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={onBringToFront}
+                className="flex cursor-pointer items-center justify-center rounded-xl border-2 border-black bg-white p-2 text-xs font-black shadow-[2px_2px_0px_0px_#000] transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-neutral-100 hover:shadow-none"
+                title="Bring to front (Ctrl + Shift + ])"
+              >
+                <ArrowUpToLine className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={onSendToBack}
+                className="flex cursor-pointer items-center justify-center rounded-xl border-2 border-black bg-white p-2 text-xs font-black shadow-[2px_2px_0px_0px_#000] transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-neutral-100 hover:shadow-none"
+                title="Send to back (Ctrl + Shift + [)"
+              >
+                <ArrowDownToLine className="h-4 w-4" />
+              </button>
+            </div>
+
             <span className="text-xs font-black tracking-wider text-black uppercase">Actions</span>
             <div className="grid grid-cols-2 gap-2">
               <button
-                onClick={onBringToFront}
-                className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-black bg-white px-2 py-1.5 text-xs font-black shadow-[2px_2px_0px_0px_#000] transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-neutral-100 hover:shadow-none"
-                title="Bring to front"
-              >
-                <ArrowUpToLine className="h-3.5 w-3.5" />
-                <span>Front</span>
-              </button>
-              <button
-                onClick={onSendToBack}
-                className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-black bg-white px-2 py-1.5 text-xs font-black shadow-[2px_2px_0px_0px_#000] transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-neutral-100 hover:shadow-none"
-                title="Send to back"
-              >
-                <ArrowDownToLine className="h-3.5 w-3.5" />
-                <span>Back</span>
-              </button>
-              <button
+                type="button"
                 onClick={onDuplicate}
                 className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-black bg-[#FEF08A] px-2 py-1.5 text-xs font-black shadow-[2px_2px_0px_0px_#000] transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-[#FDE047] hover:shadow-none"
                 title="Duplicate (Ctrl+D)"
@@ -313,6 +340,7 @@ export function StylePanel({
                 <span>Duplicate</span>
               </button>
               <button
+                type="button"
                 onClick={onDelete}
                 className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-black bg-[#FEE2E2] px-2 py-1.5 text-xs font-black text-red-700 shadow-[2px_2px_0px_0px_#000] transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-red-500 hover:text-white hover:shadow-none"
                 title="Delete (Del)"

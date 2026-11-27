@@ -6,14 +6,12 @@ import type { ShapeCreateInput } from '@repo/validator';
 
 export const createShape = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { roomId, type, data, zIndex, id } = req.validatedBody as ShapeCreateInput;
+    const { roomId, data, id } = req.validatedBody as ShapeCreateInput;
 
     const createdShape = await ShapeService.createShape({
       ...(id ? { id } : {}),
       roomId,
-      type,
       data,
-      ...(zIndex !== undefined ? { zIndex } : {}),
     });
 
     req.log?.info(

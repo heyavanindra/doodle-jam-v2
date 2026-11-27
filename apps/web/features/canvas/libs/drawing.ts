@@ -2,7 +2,7 @@ import { RoughCanvas } from 'roughjs/bin/canvas';
 import { Options } from 'roughjs/bin/core';
 import { CanvasDimensions } from './dpi';
 import { CanvasElement, Point, Viewport } from '../types';
-import { getCommonBounds, getResizeHandles } from './bounds';
+import { getCommonBounds, getSelectionHandles } from './bounds';
 
 export interface GridTheme {
   backgroundColor: string;
@@ -287,8 +287,38 @@ export function drawSelection(
 ) {
   if (selectedElements.length === 0) return;
 
+  const isSingleLinear =
+    selectedElements.length === 1 &&
+    (selectedElements[0]?.type === 'line' || selectedElements[0]?.type === 'arrow') &&
+    selectedElements[0]?.points?.length === 2;
+
+  ctx.save();
+
+  if (isSingleLinear) {
+    // Render dedicated circular vertex handles for single line or arrow endpoints
+    const handles = getSelectionHandles(selectedElements, zoom);
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 2 / zoom;
+
+    for (const handle of Object.values(handles)) {
+      if (!handle) continue;
+      const radius = handle.size / 2 + 1 / zoom;
+      ctx.beginPath();
+      ctx.arc(handle.x, handle.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    ctx.restore();
+    return;
+  }
+
   const bounds = getCommonBounds(selectedElements);
-  if (!bounds) return;
+  if (!bounds) {
+    ctx.restore();
+    return;
+  }
 
   const [minX, minY, maxX, maxY] = bounds;
   const padding = 6 / zoom;
@@ -297,20 +327,20 @@ export function drawSelection(
   const w = maxX - minX + padding * 2;
   const h = maxY - minY + padding * 2;
 
-  ctx.save();
   ctx.strokeStyle = selectionColor;
   ctx.lineWidth = 1.8 / zoom;
   ctx.setLineDash([5 / zoom, 4 / zoom]);
   ctx.strokeRect(x, y, w, h);
 
-  // Render 8 Resize Handles (corners + midpoints) - Neobrutalist mini squares
-  const handles = getResizeHandles([x, y, x + w, y + h], zoom);
+  // Render active Resize Handles (adaptive: hides sides on small shapes)
+  const handles = getSelectionHandles(selectedElements, zoom);
   ctx.setLineDash([]);
   ctx.fillStyle = '#ffffff';
   ctx.strokeStyle = '#000000';
   ctx.lineWidth = 2 / zoom;
 
   for (const handle of Object.values(handles)) {
+    if (!handle) continue;
     const half = handle.size / 2;
     ctx.beginPath();
     ctx.rect(handle.x - half, handle.y - half, handle.size, handle.size);

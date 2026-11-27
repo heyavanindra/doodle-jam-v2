@@ -19,7 +19,7 @@ export const getShapesByRoomId = async (roomId: string): Promise<Shape[]> => {
     .select()
     .from(shapes)
     .where(eq(shapes.roomId, roomId))
-    .orderBy(shapes.zIndex, shapes.createdAt);
+    .orderBy(shapes.createdAt);
 };
 
 export const ShapeRepository = {

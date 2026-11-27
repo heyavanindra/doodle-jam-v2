@@ -1,4 +1,5 @@
 import { CanvasElement, DrawableTool, ElementStyle, Point } from '../types';
+import { generateKeyBetween } from './fractional-indexing';
 
 export const DEFAULT_ELEMENT_STYLE: ElementStyle = {
   stroke: '#000000',
@@ -26,15 +27,17 @@ export function cloneElement(el: CanvasElement): CanvasElement {
 
 /**
  * Creates a brand new element at the starting world coordinates.
+ * Generates an Excalidraw-style fractional index higher than the last element.
  */
 export function createElement(
   type: DrawableTool,
   startPoint: Point,
   style: ElementStyle = DEFAULT_ELEMENT_STYLE,
-  zIndex = 0,
+  lastIndex?: string | null,
 ): CanvasElement {
   const seed = Math.floor(Math.random() * 2147483647);
   const id = crypto.randomUUID();
+  const index = generateKeyBetween(typeof lastIndex === 'string' ? lastIndex : null, null);
 
   switch (type) {
     case 'rectangle':
@@ -48,7 +51,7 @@ export function createElement(
         width: 1,
         height: 1,
         seed,
-        zIndex,
+        index,
         ...style,
       };
 
@@ -66,7 +69,7 @@ export function createElement(
           { x: 1, y: 1 },
         ],
         seed,
-        zIndex,
+        index,
         ...style,
       };
 
@@ -80,7 +83,7 @@ export function createElement(
         height: 1,
         points: [{ x: 0, y: 0 }],
         seed,
-        zIndex,
+        index,
         ...style,
       };
 
@@ -97,10 +100,32 @@ export function createElement(
         fontFamily: 'Caveat, cursive',
         textAlign: 'left',
         seed,
-        zIndex,
+        index,
         ...style,
       };
   }
+}
+
+/**
+ * Computes tight dimensions from relative point coordinates.
+ */
+export function getSizeFromPoints(points: Point[]): { width: number; height: number } {
+  if (points.length === 0) return { width: 1, height: 1 };
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+
+  for (const pt of points) {
+    if (pt.x < minX) minX = pt.x;
+    if (pt.x > maxX) maxX = pt.x;
+    if (pt.y < minY) minY = pt.y;
+    if (pt.y > maxY) maxY = pt.y;
+  }
+  return {
+    width: Math.max(1, maxX - minX),
+    height: Math.max(1, maxY - minY),
+  };
 }
 
 /**
@@ -141,23 +166,31 @@ export function updateDrawingElement(
     case 'arrow': {
       const dx = currentPoint.x - startPoint.x;
       const dy = currentPoint.y - startPoint.y;
+      const points = [
+        { x: 0, y: 0 },
+        { x: dx, y: dy },
+      ];
+      const { width, height } = getSizeFromPoints(points);
 
       return {
         ...element,
-        points: [
-          { x: 0, y: 0 },
-          { x: dx, y: dy },
-        ],
+        width,
+        height,
+        points,
       };
     }
 
     case 'pencil': {
       const dx = currentPoint.x - element.x;
       const dy = currentPoint.y - element.y;
+      const points = [...element.points, { x: dx, y: dy }];
+      const { width, height } = getSizeFromPoints(points);
 
       return {
         ...element,
-        points: [...element.points, { x: dx, y: dy }],
+        width,
+        height,
+        points,
       };
     }
 

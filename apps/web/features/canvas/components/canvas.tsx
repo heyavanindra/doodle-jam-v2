@@ -30,8 +30,16 @@ import {
   DEFAULT_ELEMENT_STYLE,
   updateDrawingElement,
 } from '../libs/elements';
+import {
+  bringForward,
+  bringToFront,
+  generateNKeysBetween,
+  normalizeFractionalIndices,
+  sendBackward,
+  sendToBack,
+} from '../libs/fractional-indexing';
 import { getElementAtPosition, getElementsInBox } from '../libs/collision';
-import { moveElements, resizeElement } from '../libs/transform';
+import { moveElements, resizeElement, resizeLinearEndpoint } from '../libs/transform';
 import { getCommonBounds, getCursorForHandle, getResizeHandleAtPoint } from '../libs/bounds';
 import { Minus, Plus, RotateCcw } from 'lucide-react';
 import { Toolbar } from './toolbar';
@@ -224,28 +232,20 @@ export default function Canvas({ roomSlug, theme = 'light' }: CanvasProps) {
     // Left click on an active resize handle takes precedence regardless of active tool
     if (e.button === 0 && selectedIds.length > 0) {
       const selectedElements = elements.filter((el) => selectedIds.includes(el.id));
-      const commonBounds = getCommonBounds(selectedElements);
+      const hitHandle = getResizeHandleAtPoint(worldPoint, selectedElements, viewport.zoom);
 
-      if (commonBounds) {
-        const padding = 6 / viewport.zoom;
-        const paddedBounds: Bounds = [
-          commonBounds[0] - padding,
-          commonBounds[1] - padding,
-          commonBounds[2] + padding,
-          commonBounds[3] + padding,
-        ];
-        const hitHandle = getResizeHandleAtPoint(worldPoint, paddedBounds, viewport.zoom);
-
-        if (hitHandle) {
-          setMode('resizing');
-          setActiveHandle(hitHandle);
+      if (hitHandle) {
+        setMode('resizing');
+        setActiveHandle(hitHandle);
+        const commonBounds = getCommonBounds(selectedElements);
+        if (commonBounds) {
           initialResizeBoundsRef.current = [...commonBounds];
-          originalElementsMapRef.current = new Map(
-            selectedElements.map((el) => [el.id, cloneElement(el)]),
-          );
-          (e.target as HTMLElement).setPointerCapture(e.pointerId);
-          return;
         }
+        originalElementsMapRef.current = new Map(
+          selectedElements.map((el) => [el.id, cloneElement(el)]),
+        );
+        (e.target as HTMLElement).setPointerCapture(e.pointerId);
+        return;
       }
     }
 
@@ -286,11 +286,12 @@ export default function Canvas({ roomSlug, theme = 'light' }: CanvasProps) {
     if (e.button === 0 && activeTool !== 'select' && activeTool !== 'eraser') {
       setMode('drawing');
 
+      const lastElement = elements[elements.length - 1];
       const newElement = createElement(
         activeTool as DrawableTool,
         worldPoint,
         activeStyle,
-        elements.length,
+        lastElement?.index ?? null,
       );
 
       setDrawingElement(newElement);
@@ -321,38 +322,44 @@ export default function Canvas({ roomSlug, theme = 'light' }: CanvasProps) {
       return;
     }
 
-    // 2. Handle Resizing with 8 Handles & Aspect-Ratio constraint (Excalidraw pattern)
-    if (
-      mode === 'resizing' &&
-      activeHandle &&
-      dragStartPointRef.current &&
-      initialResizeBoundsRef.current
-    ) {
-      const origBounds = initialResizeBoundsRef.current;
-      const startPoint = dragStartPointRef.current;
+    // 2. Handle Resizing (Endpoints for linear elements, or Bounding-Box with Shift/Alt modifiers)
+    if (mode === 'resizing' && activeHandle && dragStartPointRef.current) {
       const origMap = originalElementsMapRef.current;
       const currentHandle = activeHandle;
-      const keepAspectRatio = e.shiftKey;
 
-      if (!origBounds || !startPoint) return;
+      if (currentHandle === 'start' || currentHandle === 'end') {
+        setElements((prev) =>
+          prev.map((el) => {
+            if (selectedIds.includes(el.id)) {
+              const origElement = origMap.get(el.id) ?? el;
+              return resizeLinearEndpoint(origElement, currentHandle, worldPoint);
+            }
+            return el;
+          }),
+        );
+        return;
+      }
 
-      setElements((prev) =>
-        prev.map((el) => {
-          if (selectedIds.includes(el.id)) {
-            const origElement = origMap.get(el.id) ?? el;
-            return resizeElement(
-              origElement,
-              currentHandle,
-              worldPoint,
-              startPoint,
-              origBounds,
-              keepAspectRatio,
-            );
-          }
-          return el;
-        }),
-      );
-      return;
+      if (initialResizeBoundsRef.current) {
+        const origBounds = initialResizeBoundsRef.current;
+        const startPoint = dragStartPointRef.current;
+        const keepAspectRatio = e.shiftKey;
+        const fromCenter = e.altKey;
+
+        setElements((prev) =>
+          prev.map((el) => {
+            if (selectedIds.includes(el.id)) {
+              const origElement = origMap.get(el.id) ?? el;
+              return resizeElement(origElement, currentHandle, worldPoint, startPoint, origBounds, {
+                keepAspectRatio,
+                fromCenter,
+              });
+            }
+            return el;
+          }),
+        );
+        return;
+      }
     }
 
     // 3. Handle Moving Selected Elements
@@ -388,21 +395,8 @@ export default function Canvas({ roomSlug, theme = 'light' }: CanvasProps) {
     // 6. Idle Hover Check: Update hovered resize handle for dynamic cursor icon
     if (mode === 'idle' && selectedIds.length > 0) {
       const selectedElements = elements.filter((el) => selectedIds.includes(el.id));
-      const commonBounds = getCommonBounds(selectedElements);
-
-      if (commonBounds) {
-        const padding = 6 / viewport.zoom;
-        const paddedBounds: Bounds = [
-          commonBounds[0] - padding,
-          commonBounds[1] - padding,
-          commonBounds[2] + padding,
-          commonBounds[3] + padding,
-        ];
-        const hitHandle = getResizeHandleAtPoint(worldPoint, paddedBounds, viewport.zoom);
-        setHoveredHandle(hitHandle);
-      } else {
-        setHoveredHandle(null);
-      }
+      const hitHandle = getResizeHandleAtPoint(worldPoint, selectedElements, viewport.zoom);
+      setHoveredHandle(hitHandle);
     } else if (mode === 'idle') {
       setHoveredHandle(null);
     }
@@ -479,27 +473,36 @@ export default function Canvas({ roomSlug, theme = 'light' }: CanvasProps) {
   // Layer ordering & actions
   const handleBringToFront = () => {
     if (selectedIds.length === 0) return;
-    const unselected = elements.filter((el) => !selectedIds.includes(el.id));
-    const selected = elements.filter((el) => selectedIds.includes(el.id));
-    setElements([...unselected, ...selected]);
+    setElements((prev) => bringToFront(prev, selectedIds));
   };
 
   const handleSendToBack = () => {
     if (selectedIds.length === 0) return;
-    const selected = elements.filter((el) => selectedIds.includes(el.id));
-    const unselected = elements.filter((el) => !selectedIds.includes(el.id));
-    setElements([...selected, ...unselected]);
+    setElements((prev) => sendToBack(prev, selectedIds));
+  };
+
+  const handleBringForward = () => {
+    if (selectedIds.length === 0) return;
+    setElements((prev) => bringForward(prev, selectedIds));
+  };
+
+  const handleSendBackward = () => {
+    if (selectedIds.length === 0) return;
+    setElements((prev) => sendBackward(prev, selectedIds));
   };
 
   const handleDuplicate = () => {
     if (selectedIds.length === 0) return;
     const selected = elements.filter((el) => selectedIds.includes(el.id));
-    const newCopies = selected.map((el) => ({
+    const lastEl = elements[elements.length - 1];
+    const newKeys = generateNKeysBetween(lastEl?.index ?? null, null, selected.length);
+    const newCopies: CanvasElement[] = selected.map((el, idx) => ({
       ...el,
       id: crypto.randomUUID(),
       x: el.x + 20,
       y: el.y + 20,
       seed: Math.floor(Math.random() * 2147483647),
+      index: newKeys[idx] ?? el.index,
     }));
     setElements((prev) => [...prev, ...newCopies]);
     setSelectedIds(newCopies.map((el) => el.id));
@@ -511,7 +514,7 @@ export default function Canvas({ roomSlug, theme = 'light' }: CanvasProps) {
     setSelectedIds([]);
   };
 
-  // Keyboard Shortcuts: Tool switching, spacebar pan, select-all, delete, duplicate, escape
+  // Keyboard Shortcuts: Tool switching, spacebar pan, select-all, delete, duplicate, escape, layers
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) {
@@ -557,6 +560,28 @@ export default function Canvas({ roomSlug, theme = 'light' }: CanvasProps) {
       if ((e.ctrlKey || e.metaKey) && (e.key === 'd' || e.key === 'D')) {
         e.preventDefault();
         handleDuplicate();
+      }
+
+      // Layer shortcuts:
+      // Ctrl/Cmd + ] : Bring Forward
+      // Ctrl/Cmd + [ : Send Backward
+      // Ctrl/Cmd + Shift + ] (or Alt + ]) : Bring to Front
+      // Ctrl/Cmd + Shift + [ (or Alt + [) : Send to Back
+      if ((e.ctrlKey || e.metaKey) && (e.key === ']' || e.key === '[')) {
+        e.preventDefault();
+        if (e.key === ']') {
+          if (e.shiftKey || e.altKey) {
+            handleBringToFront();
+          } else {
+            handleBringForward();
+          }
+        } else if (e.key === '[') {
+          if (e.shiftKey || e.altKey) {
+            handleSendToBack();
+          } else {
+            handleSendBackward();
+          }
+        }
       }
     };
 
@@ -653,6 +678,8 @@ export default function Canvas({ roomSlug, theme = 'light' }: CanvasProps) {
         activeStyle={activeStyle}
         selectedElements={elements.filter((el) => selectedIds.includes(el.id))}
         onStyleChange={handleStyleChange}
+        onBringForward={handleBringForward}
+        onSendBackward={handleSendBackward}
         onBringToFront={handleBringToFront}
         onSendToBack={handleSendToBack}
         onDuplicate={handleDuplicate}

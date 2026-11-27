@@ -47,7 +47,8 @@ export interface BaseElement extends ElementStyle {
   width: number;
   height: number;
   seed: number;
-  zIndex: number;
+  index: string;
+  zIndex?: number;
 }
 
 export interface RectangleElement extends BaseElement {
@@ -102,4 +103,4 @@ export interface Viewport {
 
 export type Bounds = [minX: number, minY: number, maxX: number, maxY: number];
 
-export type ResizeHandle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
+export type ResizeHandle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'start' | 'end';
